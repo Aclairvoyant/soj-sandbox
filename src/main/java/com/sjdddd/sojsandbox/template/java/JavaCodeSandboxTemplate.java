@@ -435,7 +435,7 @@ public abstract class JavaCodeSandboxTemplate extends CommonCodeSandboxTemplate 
             // 安全控制：配置安全管理器：java.lang.SecurityManager
             String runCmd = String.format("java -Xmx256m -Dfile.encoding=UTF-8 -cp %s;%s -Djava.security=%s Main %s", userCodeParentPath, SECURITY_MANAGER_PATH, SECURITY_MANAGER_CLASS_NAME, input);
             String osName = System.getProperty("os.name").toLowerCase();
-            // 如果是Windows系统，支持安全管理器security-manager的创建，反之是Linux则不支持（可能也支持，但作者暂时因时间原因未找出对策，故出此下策）
+            // 如果是Windows系统，支持安全管理器security-manager的创建，反之是Linux则不支持（可能也支持，但暂时因时间原因未找出对策，故出此下策）
             if (osName.contains("nix") || osName.contains("nux") || osName.contains("mac"))
             {
                 runCmd = String.format("java -Xmx256m -Dfile.encoding=UTF-8 -cp %s Main %s", userCodeParentPath, input);

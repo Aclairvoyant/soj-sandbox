@@ -10,13 +10,13 @@ import com.sjdddd.sojsandbox.template.EnvCheckerInstaller;
 public class SojSandboxApplication {
 
     public static void main(String[] args) {
-        initEnv();
+        //initEnv();
         SpringApplication.run(SojSandboxApplication.class, args);
     }
 
-    public static void initEnv() {
-        EnvCheckerAutoRegister.registerAll();
-        EnvCheckerInstaller.installAllInOrder();
-    }
+//    public static void initEnv() {
+//        EnvCheckerAutoRegister.registerAll();
+//        EnvCheckerInstaller.installAllInOrder();
+//    }
 
 }

@@ -132,7 +132,7 @@ public abstract class CCodeSandboxTemplate extends CommonCodeSandboxTemplate imp
 
     public List<ExecuteMessage> runFile(File userCodeFile, List<String> inputList) {
         List<ExecuteMessage> executeMessageList = new ArrayList<>();
-        String executableFilePath = userCodeFile.getAbsolutePath().replace(".c", ".exe");
+        String executableFilePath = userCodeFile.getAbsolutePath().replace(".c", "");
 
         // 对每个输入执行编译后的程序并收集结果
         for (String input : inputList) {

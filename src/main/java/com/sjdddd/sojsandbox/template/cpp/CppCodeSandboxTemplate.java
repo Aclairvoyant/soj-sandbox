@@ -98,7 +98,7 @@ public abstract class CppCodeSandboxTemplate extends CommonCodeSandboxTemplate i
     public ExecuteMessage compileFile(File userCodeFile)
     {
         String executableFilePath = userCodeFile.getAbsolutePath().replace(".cpp", "");
-        String compileCommand = String.format("g++ -fno-asm -Wall -lm -std=c++14 -o %s %s", executableFilePath, userCodeFile.getAbsolutePath());
+        String compileCommand = String.format("g++ -fno-asm -Wall -lm -O2 -std=c++14 -o %s %s", executableFilePath, userCodeFile.getAbsolutePath());
         try
         {
             Process compileProcess = Runtime.getRuntime().exec(compileCommand);

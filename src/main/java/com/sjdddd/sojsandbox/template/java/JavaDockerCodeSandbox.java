@@ -47,14 +47,15 @@ public class JavaDockerCodeSandbox extends JavaCodeSandboxTemplate {
         JavaDockerCodeSandbox javaNativeCodeSandbox = new JavaDockerCodeSandbox();
         ExecuteCodeRequest executeCodeRequest = new ExecuteCodeRequest();
         executeCodeRequest.setInputList(Arrays.asList("1 2", "1 3"));
-        //String code = ResourceUtil.readStr("testCode/simpleComputeArgs/Main.java", StandardCharsets.UTF_8);
-        executeCodeRequest.setCode("public class Main {\n" +
-                "    public static void main(String[] args) {\n" +
-                "        int a = Integer.parseInt(args[0]);\n" +
-                "        int b = Integer.parseInt(args[1]);\n" +
-                "        System.out.println(\"结果：\" + (a + b));\n" +
-                "    }\n" +
-                "}");
+        String code = ResourceUtil.readStr("tmpCodeJava/Main.java", StandardCharsets.UTF_8);
+//        executeCodeRequest.setCode("public class Main {\n" +
+//                "    public static void main(String[] args) {\n" +
+//                "        int a = Integer.parseInt(args[0]);\n" +
+//                "        int b = Integer.parseInt(args[1]);\n" +
+//                "        System.out.println(\"结果：\" + (a + b));\n" +
+//                "    }\n" +
+//                "}");
+        executeCodeRequest.setCode(code);
         executeCodeRequest.setLanguage("java");
         ExecuteCodeResponse executeCodeResponse = javaNativeCodeSandbox.executeCode(executeCodeRequest);
         System.out.println(executeCodeResponse);

@@ -248,7 +248,7 @@ public abstract class Python3CodeSandboxTemplate extends CommonCodeSandboxTempla
         String pythonCmdPrefix = "python3";
         if (osName.contains("win"))
         {
-            pythonCmdPrefix = "python";
+            pythonCmdPrefix = "python3";
         }
         List<ExecuteMessage> executeMessageList = new ArrayList<>();
         String executableFilePath = userCodeFile.getAbsolutePath().replace(".py", "");
