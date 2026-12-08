@@ -1,22 +1,17 @@
 package com.sjdddd.sojsandbox;
 
+import com.sjdddd.sojsandbox.config.SandboxProperties;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-
-import com.sjdddd.sojsandbox.template.EnvCheckerAutoRegister;
-import com.sjdddd.sojsandbox.template.EnvCheckerInstaller;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 
 @SpringBootApplication
+@EnableDiscoveryClient
+@EnableConfigurationProperties(SandboxProperties.class)
 public class SojSandboxApplication {
 
     public static void main(String[] args) {
-        initEnv();
         SpringApplication.run(SojSandboxApplication.class, args);
     }
-
-    public static void initEnv() {
-        EnvCheckerAutoRegister.registerAll();
-        EnvCheckerInstaller.installAllInOrder();
-    }
-
 }

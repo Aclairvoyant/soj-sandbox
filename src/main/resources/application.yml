@@ -1,2 +1,77 @@
 server:
-  port: 8090
+  shutdown: graceful
+  port: ${SANDBOX_PORT:8090}
+
+spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 60s
+  application:
+    name: soj-judge-node
+  threads:
+    virtual:
+      enabled: true
+  config:
+    import: optional:nacos:soj-judge-node.yml
+  cloud:
+    nacos:
+      discovery:
+        enabled: ${NACOS_ENABLED:false}
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+        namespace: ${NACOS_NAMESPACE:soj-distributed-judge}
+        group: ${NACOS_GROUP:JUDGE_GROUP}
+        ip: ${NACOS_DISCOVERY_IP:}
+        port: ${NACOS_DISCOVERY_PORT:${server.port}}
+        metadata:
+          node-id: ${SANDBOX_NODE_ID:judge-node-1}
+          weight: ${SANDBOX_WEIGHT:100}
+          max-concurrent-tasks: ${SANDBOX_MAX_CONCURRENT_TASKS:50}
+          supported-languages: ${SANDBOX_SUPPORTED_LANGUAGES:java,cpp,c,python,go}
+      config:
+        enabled: ${NACOS_CONFIG_ENABLED:false}
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+        namespace: ${NACOS_NAMESPACE:soj-distributed-judge}
+        group: ${NACOS_GROUP:JUDGE_GROUP}
+        file-extension: yml
+        import-check:
+          enabled: false
+  data:
+    redis:
+      database: ${REDIS_DATABASE:1}
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      timeout: 5000ms
+      password: ${REDIS_PASSWORD:}
+
+sandbox:
+  max-concurrent-tasks: ${SANDBOX_MAX_CONCURRENT_TASKS:50}
+  # Execution mode: docker (recommended for production) or native (local dev)
+  mode: ${SANDBOX_MODE:docker}
+  auth-header: ${SANDBOX_AUTH_HEADER:X-Sandbox-Auth}
+  auth-secret: ${SANDBOX_AUTH_SECRET:soj-dev-secret-change-in-prod}
+  timeout-ms: ${SANDBOX_TIMEOUT_MS:15000}
+  max-output-bytes: ${SANDBOX_MAX_OUTPUT_BYTES:65536}
+  work-dir: ${SANDBOX_WORK_DIR:tmpCode}
+  docker:
+    # Set when soj-sandbox itself runs inside Docker via /var/run/docker.sock
+    host-work-dir: ${SANDBOX_HOST_WORK_DIR:}
+    max-memory-limit-bytes: ${SANDBOX_DOCKER_MAX_MEMORY_BYTES:1073741824}
+    memory-limit-bytes: ${SANDBOX_DOCKER_MEMORY_BYTES:268435456}
+    compile-memory-limit-bytes: ${SANDBOX_DOCKER_COMPILE_MEMORY_BYTES:536870912}
+    compile-timeout-ms: ${SANDBOX_DOCKER_COMPILE_TIMEOUT_MS:30000}
+    cpu-count: ${SANDBOX_DOCKER_CPU_COUNT:1}
+    pids-limit: ${SANDBOX_DOCKER_PIDS_LIMIT:64}
+    compile-pids-limit: ${SANDBOX_DOCKER_COMPILE_PIDS_LIMIT:128}
+    network-disabled: true
+    java-image: ${SANDBOX_DOCKER_JAVA_IMAGE:eclipse-temurin:25-jdk-alpine}
+    cpp-image: ${SANDBOX_DOCKER_CPP_IMAGE:gcc:14-bookworm}
+    c-image: ${SANDBOX_DOCKER_C_IMAGE:gcc:14-bookworm}
+    python-image: ${SANDBOX_DOCKER_PYTHON_IMAGE:python:3.12-alpine}
+    go-image: ${SANDBOX_DOCKER_GO_IMAGE:golang:1.23-alpine}
+
+node:
+  monitor:
+    enabled: ${NODE_MONITOR_ENABLED:false}
+    backend-url: ${BACKEND_HEARTBEAT_URL:http://localhost:8081/api/distributed/node/heartbeat}
+    heartbeat-interval: 15000
+    monitor-interval: 30000
+    node-id: ${SANDBOX_NODE_ID:judge-node-1}

@@ -1,0 +1,78 @@
+# ==============================================================================
+# SOJ 分布式判题节点 Docker Compose 编排
+# - 单节点模式：docker compose up -d
+# - 多节点集群：docker compose --profile cluster up -d
+# ==============================================================================
+
+x-judge-node-common: &judge-node-common
+  build:
+    context: .
+    dockerfile: Dockerfile
+  image: soj-sandbox:2.0
+  restart: unless-stopped
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  environment: &judge-node-env
+    SANDBOX_PORT: "8090"
+    SANDBOX_MODE: ${SANDBOX_MODE:-docker}
+    SANDBOX_AUTH_SECRET: ${SANDBOX_AUTH_SECRET:-soj-dev-secret-change-in-prod}
+    SANDBOX_WORK_DIR: /var/lib/soj-sandbox/work
+    SANDBOX_TIMEOUT_MS: ${SANDBOX_TIMEOUT_MS:-15000}
+    SANDBOX_MAX_OUTPUT_BYTES: ${SANDBOX_MAX_OUTPUT_BYTES:-65536}
+    SANDBOX_DOCKER_MEMORY_BYTES: ${SANDBOX_DOCKER_MEMORY_BYTES:-268435456}
+    SANDBOX_DOCKER_COMPILE_MEMORY_BYTES: ${SANDBOX_DOCKER_COMPILE_MEMORY_BYTES:-536870912}
+    SANDBOX_DOCKER_COMPILE_TIMEOUT_MS: ${SANDBOX_DOCKER_COMPILE_TIMEOUT_MS:-30000}
+    SANDBOX_DOCKER_CPU_COUNT: ${SANDBOX_DOCKER_CPU_COUNT:-1}
+    SANDBOX_DOCKER_PIDS_LIMIT: ${SANDBOX_DOCKER_PIDS_LIMIT:-64}
+    SANDBOX_DOCKER_COMPILE_PIDS_LIMIT: ${SANDBOX_DOCKER_COMPILE_PIDS_LIMIT:-128}
+    SANDBOX_DOCKER_JAVA_IMAGE: ${SANDBOX_DOCKER_JAVA_IMAGE:-eclipse-temurin:25-jdk-alpine}
+    SANDBOX_DOCKER_CPP_IMAGE: ${SANDBOX_DOCKER_CPP_IMAGE:-gcc:14-bookworm}
+    SANDBOX_DOCKER_C_IMAGE: ${SANDBOX_DOCKER_C_IMAGE:-gcc:14-bookworm}
+    SANDBOX_DOCKER_PYTHON_IMAGE: ${SANDBOX_DOCKER_PYTHON_IMAGE:-python:3.12-alpine}
+    SANDBOX_DOCKER_GO_IMAGE: ${SANDBOX_DOCKER_GO_IMAGE:-golang:1.23-alpine}
+    SANDBOX_SUPPORTED_LANGUAGES: ${SANDBOX_SUPPORTED_LANGUAGES:-java,cpp,c,python,go}
+    SANDBOX_WEIGHT: ${SANDBOX_WEIGHT:-100}
+    SANDBOX_MAX_CONCURRENT_TASKS: ${SANDBOX_MAX_CONCURRENT_TASKS:-50}
+    NACOS_ENABLED: ${NACOS_ENABLED:-false}
+    NACOS_SERVER_ADDR: ${NACOS_SERVER_ADDR:-host.docker.internal:8848}
+    NACOS_NAMESPACE: ${NACOS_NAMESPACE:-soj-distributed-judge}
+    NACOS_GROUP: ${NACOS_GROUP:-JUDGE_GROUP}
+    NODE_MONITOR_ENABLED: ${NODE_MONITOR_ENABLED:-false}
+    REDIS_HOST: ${REDIS_HOST:-host.docker.internal}
+    REDIS_PORT: ${REDIS_PORT:-6379}
+    REDIS_DATABASE: ${REDIS_DATABASE:-1}
+    REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+    BACKEND_HEARTBEAT_URL: ${BACKEND_HEARTBEAT_URL:-http://host.docker.internal:8081/api/distributed/node/heartbeat}
+
+services:
+  judge-node-1:
+    <<: *judge-node-common
+    container_name: soj-judge-node-1
+    ports:
+      - "${JUDGE_NODE_1_PORT:-8090}:8090"
+    environment:
+      <<: *judge-node-env
+      NACOS_DISCOVERY_IP: ${NACOS_DISCOVERY_IP_1:-${NACOS_DISCOVERY_IP:-}}
+      NACOS_DISCOVERY_PORT: ${NACOS_DISCOVERY_PORT_1:-8090}
+      SANDBOX_NODE_ID: judge-node-1
+      SANDBOX_HOST_WORK_DIR: ${SANDBOX_HOST_WORK_DIR:-/tmp/soj-sandbox-work}/node-1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${SANDBOX_HOST_WORK_DIR:-/tmp/soj-sandbox-work}/node-1:/var/lib/soj-sandbox/work
+
+  judge-node-2:
+    <<: *judge-node-common
+    container_name: soj-judge-node-2
+    profiles: ["cluster"]
+    ports:
+      - "${JUDGE_NODE_2_PORT:-8091}:8091"
+    environment:
+      <<: *judge-node-env
+      SANDBOX_PORT: "8091"
+      NACOS_DISCOVERY_IP: ${NACOS_DISCOVERY_IP_2:-${NACOS_DISCOVERY_IP:-}}
+      NACOS_DISCOVERY_PORT: ${NACOS_DISCOVERY_PORT_2:-8091}
+      SANDBOX_NODE_ID: judge-node-2
+      SANDBOX_HOST_WORK_DIR: ${SANDBOX_HOST_WORK_DIR:-/tmp/soj-sandbox-work}/node-2
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${SANDBOX_HOST_WORK_DIR:-/tmp/soj-sandbox-work}/node-2:/var/lib/soj-sandbox/work
