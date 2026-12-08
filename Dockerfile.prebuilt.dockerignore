@@ -1,0 +1,5 @@
+# 仅允许复制预构建产物 target/*.jar，忽略其余源码和临时目录
+*
+!target/
+target/*
+!target/soj-sandbox-*.jar

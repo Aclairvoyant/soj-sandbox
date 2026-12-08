@@ -25,5 +25,19 @@ public class ExecuteCodeRequest {
 
     private String language;
 
+    /** Per-case time limit (ms). */
+    private Long timeLimit;
+
+    /** Memory limit (KB). */
+    private Long memoryLimit;
+    
+    // 用户ID（用于安全检查和速率限制）
+    private String userId;
+    
+    // 题目ID（可选，用于日志记录）
+    private Long questionId;
+    
+    // 提交ID（可选，用于关联提交记录）
+    private Long submitId;
 
 }
